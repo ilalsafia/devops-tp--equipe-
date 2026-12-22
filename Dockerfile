@@ -7,7 +7,7 @@ FROM python:3.11-slim
 WORKDIR /app
 RUN useradd --create-home appuser
 COPY --from=builder /install /usr/local
-RUN pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" wheel
+RUN pip uninstall -y setuptools wheel pip
 COPY app.py .
 USER appuser
 EXPOSE 5000
