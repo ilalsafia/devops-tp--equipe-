@@ -52,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
-      - run: terraform fmt -check-recursive
+      - run: terraform fmt -check -recursive
       - run: terraform init -backend=false
       - run: terraform validate
       - uses: aquasecurity/trivy-action@v0.36.0
