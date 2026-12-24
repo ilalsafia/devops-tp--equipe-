@@ -2,6 +2,10 @@
 
 # 
 
+# !\[CI](https://github.com/ilalsafia/devops-tp-equipe1/actions/workflows/ci.yml/badge.svg)
+
+# 
+
 # \## Équipe et rôles
 
 # \- A, Le Capitaine (application et Git) : Safia ILAL
@@ -14,15 +18,83 @@
 
 # 
 
-# \## Commandes Python
+# \## Application (A)
 
-# &#x20;   python -m venv .venv
+# ```
 
-# &#x20;   .venv\\Scripts\\activate
+# python -m venv .venv
 
-# &#x20;   pip install -r requirements.txt -r requirements-dev.txt
+# .venv\\Scripts\\activate
 
-# &#x20;   pytest
+# pip install -r requirements.txt -r requirements-dev.txt
 
-# &#x20;   python app.py
+# pytest
+
+# python app.py
+
+# ```
+
+# Routes : /health, /tasks, /metrics, /about
+
+# 
+
+# \## Docker (B)
+
+# ```
+
+# docker compose up --build -d
+
+# docker compose down
+
+# docker pull ghcr.io/ilalsafia/devops-tp-equipe1:latest
+
+# docker run --rm -p 5000:5000 ghcr.io/ilalsafia/devops-tp-equipe1:latest
+
+# ```
+
+# Application : http://localhost:5000/health, Prometheus : http://localhost:9090
+
+# 
+
+# \## Pipeline CI/CD (C)
+
+# quality + security → docker ; terraform ; puis docker + terraform → deploy
+
+# \- quality : Ruff, pytest (couverture 70 %), Bandit, pip-audit
+
+# \- security : Gitleaks (secrets) et Trivy (vulnérabilités)
+
+# \- docker : construction et scan de l'image, publication depuis main
+
+# \- terraform : format, validation et scan de l'infrastructure
+
+# \- deploy : déploiement de test depuis main
+
+# 
+
+# \## Terraform (D)
+
+# ```
+
+# cd infra
+
+# terraform init
+
+# terraform apply -var image=ghcr.io/ilalsafia/devops-tp-equipe1:latest
+
+# curl http://localhost:8080/health
+
+# terraform destroy -var image=ghcr.io/ilalsafia/devops-tp-equipe1:latest
+
+# ```
+
+# 
+
+# \## Difficultés rencontrées
+
+# \- Fusion faite dans main au lieu de develop, puis conflits à résoudre.
+
+# \- Faute dans la commande terraform fmt.
+
+# \- Nom du dépôt terminé par un tiret, refusé par Docker.
 
