@@ -40,21 +40,51 @@
 
 # \## Docker (B)
 
+# 
+
+# Construire et lancer en local :
+
+# 
+
 # ```
+
+# docker build -t tp-devops:local .
 
 # docker compose up --build -d
 
+# curl http://localhost:5000/health
+
 # docker compose down
+
+
+
+# ```
+
+# 
+
+# Prometheus : http://localhost:9090 (requête `up`).
+
+# 
+
+# Lancer l'image publiée :
+
+# 
+
+# ```
 
 # docker pull ghcr.io/ilalsafia/devops-tp-equipe1:latest
 
 # docker run --rm -p 5000:5000 ghcr.io/ilalsafia/devops-tp-equipe1:latest
 
+
+
 # ```
 
-# Application : http://localhost:5000/health, Prometheus : http://localhost:9090
 
-# 
+
+
+
+
 
 # \## Pipeline CI/CD (C)
 
