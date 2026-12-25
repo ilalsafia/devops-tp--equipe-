@@ -25,6 +25,7 @@ J'étais responsable de Docker : Dockerfile multi-stage avec utilisateur non-roo
 
 
 
+
 ## Étudiant C — Yassine EL ANSARI
 ### Intégration continue et surveillance
 
@@ -35,3 +36,14 @@ Côté supervision, Prometheus (port 9090) interroge la cible `app:5000` toutes 
 D'après les observations consignées par l'équipe le 24/12/2026, 13 secondes se sont écoulées entre la détection de la panne (20:43:36) et le lancement de la réparation (20:43:49), puis 12 secondes jusqu'au rétablissement observé (20:44:01), soit 25 secondes entre les deux captures d'état.
 
 Cet exercice montre que l'intégration continue et la surveillance en exécution sont complémentaires. Pour aller plus loin, il serait pertinent d'ajouter une alerte automatique lorsque `up = 0` et une surveillance continue de l'endpoint `/health`.
+
+### Retour arrière — Étudiant D (L'Architecte du Cloud)
+
+Dans le cadre de la phase 8, après la simulation de panne et le retour à la normale via Docker Compose, j'ai assuré le retour arrière (*rollback*) vers la release `v1.0.0` avec Terraform :
+
+- **Récupération du commit exact** de la release via `git fetch --tags` puis `git rev-list -n 1 v1.0.0` (SHA : `<SHA>`).
+- **Déploiement avec Terraform** sur le workspace `default` en ciblant explicitement l'image taguée par ce SHA (`ghcr.io/ilalsafia/devops-tp-equipe1:<SHA>`), après un `docker compose down`.
+- **Vérification** : le conteneur a démarré sur le port `8080` et l'endpoint `/health` a répondu correctement (`404` normal sur `/` car l'application expose `/health` et `/metrics`).
+- **Nettoyage** : suppression complète de l'environnement de test avec `terraform destroy` en utilisant la même variable d'image.
+- **Difficulté rencontrée** : lors du premier `terraform apply`, le placeholder `<SHA_V1_0_0>` a provoqué une erreur `invalid reference format` côté Docker ; l'utilisation d'une variable PowerShell (`$SHA`) avec le vrai hash a résolu le problème.
+
