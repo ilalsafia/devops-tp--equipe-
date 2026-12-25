@@ -23,3 +23,15 @@ Cet exercice montre que la supervision permet de détecter une panne et de confi
 
 J'étais responsable de Docker : Dockerfile multi-stage avec utilisateur non-root et healthcheck, Docker Compose, Prometheus et job docker de la CI. Le scan Trivy bloquait sur des paquets Python ; j'ai supprimé pip, setuptools et wheel de l'image finale. Pendant la panne simulée, l'arrêt du service app fait passer la métrique up de 1 à 0, et son redémarrage la ramène à 1. Pour le retour arrière, j'ai déployé l'image de la version v1.0.0 avec Terraform sur le port 8082, car le 8080 était déjà occupé.
 
+
+
+## Étudiant C — Yassine EL ANSARI
+### Intégration continue et surveillance
+
+En tant que responsable de l'intégration continue, j'ai configuré les jobs `quality` et `security` dans GitHub Actions, ainsi que `pre-commit` et Dependabot. Ces contrôles automatisent la vérification du code (Ruff, Pytest avec un seuil de 70 %, Bandit, pip-audit, Gitleaks et Trivy) avant toute fusion. J'ai également validé ce mécanisme de blocage grâce à la branche `test/rouge`.
+
+Côté supervision, Prometheus (port 9090) interroge la cible `app:5000` toutes les 5 secondes via le job `tp-app`. La requête `up{job="tp-app"}` indique la réussite (`up = 1`) ou l'échec (`up = 0`) de la collecte des métriques de la cible, l'intervalle de 5 secondes permettant de détecter rapidement un changement d'état.
+
+D'après les observations consignées par l'équipe le 24/12/2026, 13 secondes se sont écoulées entre la détection de la panne (20:43:36) et le lancement de la réparation (20:43:49), puis 12 secondes jusqu'au rétablissement observé (20:44:01), soit 25 secondes entre les deux captures d'état.
+
+Cet exercice montre que l'intégration continue et la surveillance en exécution sont complémentaires. Pour aller plus loin, il serait pertinent d'ajouter une alerte automatique lorsque `up = 0` et une surveillance continue de l'endpoint `/health`.
