@@ -1,90 +1,48 @@
-# \# DevOps TP - equipe1
-
-# 
+# DevOps TP - equipe1
 
 [![CI-CD](https://github.com/ilalsafia/devops-tp-equipe1/actions/workflows/ci.yml/badge.svg)](https://github.com/ilalsafia/devops-tp-equipe1/actions/workflows/ci.yml)
 
-# 
+## Équipe et rôles
 
-# \## Équipe et rôles
+- A, Le Capitaine (application et Git) : Safia ILAL
 
-# \- A, Le Capitaine (application et Git) : Safia ILAL
+- B, Le Maître des Conteneurs (Docker) : Salma SEGHROUCHNI
 
-# \- B, Le Maître des Conteneurs (Docker) : Salma SEGHROUCHNI
+- C, Le Gardien du Pipeline (CI) : Yassine EL ANSARI
 
-# \- C, Le Gardien du Pipeline (CI) : Yassine EL ANSARI
+- D, L'Architecte du Cloud (Terraform) : Abderrahman BENNANI
 
-# \- D, L'Architecte du Cloud (Terraform) : Abderrahman BENNANI
+## Application (A)
 
-# 
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt -r requirements-dev.txt
+pytest
+python app.py
+```
 
-# \## Application (A)
+Routes : /health, /tasks, /metrics, /about
 
-# ```
+## Docker (B)
 
-# python -m venv .venv
+Construire et lancer en local :
 
-# .venv\\Scripts\\activate
+```
+docker build -t tp-devops:local .
+docker compose up --build -d
+curl http://localhost:5000/health
+docker compose down
+```
 
-# pip install -r requirements.txt -r requirements-dev.txt
+Prometheus : http://localhost:9090 (requête `up`).
 
-# pytest
+Lancer l'image publiée :
 
-# python app.py
-
-# ```
-
-# Routes : /health, /tasks, /metrics, /about
-
-# 
-
-# \## Docker (B)
-
-# 
-
-# Construire et lancer en local :
-
-# 
-
-# ```
-
-# docker build -t tp-devops:local .
-
-# docker compose up --build -d
-
-# curl http://localhost:5000/health
-
-# docker compose down
-
-
-
-# ```
-
-# 
-
-# Prometheus : http://localhost:9090 (requête `up`).
-
-# 
-
-# Lancer l'image publiée :
-
-# 
-
-# ```
-
-# docker pull ghcr.io/ilalsafia/devops-tp-equipe1:latest
-
-# docker run --rm -p 5000:5000 ghcr.io/ilalsafia/devops-tp-equipe1:latest
-
-
-
-# ```
-
-
-
-
-
-
+```
+docker pull ghcr.io/ilalsafia/devops-tp-equipe1:latest
+docker run --rm -p 5000:5000 ghcr.io/ilalsafia/devops-tp-equipe1:latest
+```
 
 ## Pipeline CI/CD (C)
 
@@ -119,19 +77,15 @@ flowchart LR
     Q["quality (Qualité)"] --> D["docker (Build & Scan Trivy)"]
     S["security (Sécurité)"] --> D
     T["terraform (Infrastructure)"] --> DEP
-
     D -->|"push sur main"| GHCR["Publication GHCR (SHA & latest)"]
     D --> DEP["deploy (Déploiement temporaire)"]
-
     DEP -->|"terraform apply + curl /health"| H["Vérification /health"]
     H -->|"if: always()"| CLEAN["terraform destroy (Nettoyage)"]
-
     classDef quality fill:#e3f2fd,stroke:#1565c0,color:#0d47a1;
     classDef security fill:#ffebee,stroke:#c62828,color:#b71c1c;
     classDef docker fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20;
     classDef infra fill:#fff3e0,stroke:#ef6c00,color:#e65100;
     classDef deploy fill:#f3e5f5,stroke:#6a1b9a,color:#4a148c;
-
     class Q quality;
     class S security;
     class D,GHCR docker;
@@ -198,33 +152,23 @@ Afin de valider l'efficacité des garde-fous mis en place, une démonstration co
 
 *(Note : le contournement des hooks locaux ne doit jamais être utilisé dans le flux normal de développement ; il a servi uniquement à démontrer le blocage côté CI.)*
 
-# 
+## Terraform (D)
 
-# \## Terraform (D)
+```
+cd infra
+terraform init
+terraform apply -var image=ghcr.io/ilalsafia/devops-tp-equipe1:latest
+curl http://localhost:8080/health
+terraform destroy -var image=ghcr.io/ilalsafia/devops-tp-equipe1:latest
+```
 
-# ```
+## Difficultés rencontrées
 
-# cd infra
+- Fusion faite dans main au lieu de develop, puis conflits à résoudre.
 
-# terraform init
+- Faute dans la commande terraform fmt.
 
-# terraform apply -var image=ghcr.io/ilalsafia/devops-tp-equipe1:latest
-
-# curl http://localhost:8080/health
-
-# terraform destroy -var image=ghcr.io/ilalsafia/devops-tp-equipe1:latest
-
-# ```
-
-# 
-
-# \## Difficultés rencontrées
-
-# \- Fusion faite dans main au lieu de develop, puis conflits à résoudre.
-
-# \- Faute dans la commande terraform fmt.
-
-# \- Nom du dépôt terminé par un tiret, refusé par Docker.
+- Nom du dépôt terminé par un tiret, refusé par Docker.
 
 ## Endpoints API (Flask / Gunicorn)
 L'application est une **API REST JSON** (pas d'interface HTML sur `/`, qui retourne donc `404 Not Found` par conception) :
@@ -233,7 +177,7 @@ L'application est une **API REST JSON** (pas d'interface HTML sur `/`, qui retou
 - `POST /tasks` : ajout d'une tâche (`{"title":"..."}`)
 - `PUT /tasks/<id>/done` : marque une tâche comme terminée
 - `GET /metrics` : métriques au format Prometheus (`prometheus.yml` cible `app:5000` en Compose)
-- `GET /about` : informations d'équipe (à vérifier après rebuild/push de l'image `latest` sur GHCR)
+- `GET /about` : informations d'équipe
 
 ## Workspaces Terraform & validation locale
 - Workspaces disponibles : `default`, `staging`, `production` (isolation par `var.environment` et `var.external_port`).
