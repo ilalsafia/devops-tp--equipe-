@@ -226,3 +226,16 @@ Afin de valider l'efficacité des garde-fous mis en place, une démonstration co
 
 # \- Nom du dépôt terminé par un tiret, refusé par Docker.
 
+## Endpoints API (Flask / Gunicorn)
+L'application est une **API REST JSON** (pas d'interface HTML sur `/`, qui retourne donc `404 Not Found` par conception) :
+- `GET /health` : vérification de santé (`200 OK`, `{"status":"ok"}`)
+- `GET /tasks` : liste des tâches en JSON
+- `POST /tasks` : ajout d'une tâche (`{"title":"..."}`)
+- `PUT /tasks/<id>/done` : marque une tâche comme terminée
+- `GET /metrics` : métriques au format Prometheus (`prometheus.yml` cible `app:5000` en Compose)
+- `GET /about` : informations d'équipe (à vérifier après rebuild/push de l'image `latest` sur GHCR)
+
+## Workspaces Terraform & validation locale
+- Workspaces disponibles : `default`, `staging`, `production` (isolation par `var.environment` et `var.external_port`).
+- Test `POST /tasks` sous PowerShell :
+  `Invoke-RestMethod -Uri "http://localhost:8080/tasks" -Method Post -ContentType "application/json" -Body '{"title":"Test CD"}'`
